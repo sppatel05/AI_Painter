@@ -78,3 +78,44 @@ while True:
                     cv2.rectangle(img, (x1, y1 - 25), (x2, y2 + 25), drawColor, cv2.FILLED)
 
             #  Drawing Mode – index up, middle down
+            if fingers[1] and (fingers[2] == False):
+                cv2.circle(img, (x1, y1), 15, drawColor, cv2.FILLED)
+                print("Drawing Mode")
+
+                if xp == 0 and yp == 0:
+                    xp, yp = x1, y1
+
+                #  Eraser
+                if drawColor == (0, 0, 0):
+                    cv2.line(img, (xp, yp), (x1, y1), drawColor, eraserThickness)
+                    cv2.line(imgCanvas, (xp, yp), (x1, y1), drawColor, eraserThickness)
+
+                # ✏ Normal drawing
+                else:
+                    cv2.line(img, (xp, yp), (x1, y1), drawColor, brushThickness)
+                    cv2.line(imgCanvas, (xp, yp), (x1, y1), drawColor, brushThickness)
+
+                xp, yp = x1, y1
+
+    # ========= Merge canvas with camera image =========
+    imgGray = cv2.cvtColor(imgCanvas, cv2.COLOR_BGR2GRAY)
+    _, imgInv = cv2.threshold(imgGray, 50, 255, cv2.THRESH_BINARY_INV)
+    imgInv = cv2.cvtColor(imgInv, cv2.COLOR_GRAY2BGR)
+
+    img = cv2.bitwise_and(img, imgInv)
+    img = cv2.bitwise_or(img, imgCanvas)
+    # ==================================================
+
+    #  setting Header images
+    header_resized = cv2.resize(header, (1280, 131))
+    img[0:131, 0:1280] = header_resized
+
+    cv2.imshow("image", img)
+    cv2.imshow("Canvas", imgCanvas)
+    # cv2.imshow("Inv", imgInv)
+
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
