@@ -137,3 +137,9 @@ class AIPainterProcessor(VideoProcessorBase):
 
         return av.VideoFrame.from_ndarray(img, format="bgr24")
 
+
+webrtc_streamer(
+    key="ai-painter",
+    video_processor_factory=AIPainterProcessor,
+    media_stream_constraints={"video": True, "audio": False},
+)
