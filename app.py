@@ -93,3 +93,47 @@ class AIPainterProcessor(VideoProcessorBase):
                         )
 
                 # ------- Drawing mode: only index up -------
+                if fingers[1] and not fingers[2]:
+                    cv2.circle(img, (x1, y1), 15, self.drawColor, cv2.FILLED)
+
+                    if self.xp == 0 and self.yp == 0:
+                        self.xp, self.yp = x1, y1
+
+                    # Eraser
+                    if self.drawColor == (0, 0, 0):
+                        cv2.line(
+                            img, (self.xp, self.yp), (x1, y1),
+                            self.drawColor, self.eraserThickness
+                        )
+                        cv2.line(
+                            self.imgCanvas, (self.xp, self.yp), (x1, y1),
+                            self.drawColor, self.eraserThickness
+                        )
+                    # Normal brush
+                    else:
+                        cv2.line(
+                            img, (self.xp, self.yp), (x1, y1),
+                            self.drawColor, self.brushThickness
+                        )
+                        cv2.line(
+                            self.imgCanvas, (self.xp, self.yp), (x1, y1),
+                            self.drawColor, self.brushThickness
+                        )
+
+                    self.xp, self.yp = x1, y1
+
+        # ---- Merge canvas with camera image ----
+        imgGray = cv2.cvtColor(self.imgCanvas, cv2.COLOR_BGR2GRAY)
+        _, imgInv = cv2.threshold(imgGray, 50, 255, cv2.THRESH_BINARY_INV)
+        imgInv = cv2.cvtColor(imgInv, cv2.COLOR_GRAY2BGR)
+
+        img = cv2.bitwise_and(img, imgInv)
+        img = cv2.bitwise_or(img, self.imgCanvas)
+
+        # ---- Draw header toolbar on top ----
+        if self.header is not None:
+            header_resized = cv2.resize(self.header, (CANVAS_W, 131))
+            img[0:131, 0:CANVAS_W] = header_resized
+
+        return av.VideoFrame.from_ndarray(img, format="bgr24")
+
